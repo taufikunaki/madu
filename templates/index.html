@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Toko Madu</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <h1>🍯 Toko Madu Alami</h1>
+    <p>Sehat Alami, Langsung dari Alam</p>
+</header>
+
+<section class="produk">
+    {% for p in products %}
+    <div class="card">
+        <img src="/static/{{ p.gambar }}">
+        <h3>{{ p.nama }}</h3>
+        <p>{{ p.harga }}</p>
+        <button>Beli</button>
+    </div>
+    {% endfor %}
+</section>
+
+<!-- CHAT ICON -->
+
+<div id="chat-tooltip">
+    Ada yang bisa kami bantu?
+</div>
+
+<div id="chat-icon" onclick="openChat()">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" class="wa-icon">
+</div>
+
+<!-- CHATBOX -->
+<div class="chat-container" id="chat-container">
+    <div class="chat-header">
+        Chat Admin 
+        <span onclick="closeChat()" style="float:right;cursor:pointer;">✖</span>
+    </div>
+    
+    <div id="chat-content">
+        <div id="chat-box"></div>
+
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Ketik pesan..." onkeypress="handleKey(event)">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function sendMessage() {
+    let input = document.getElementById("userInput").value;
+    let chatBox = document.getElementById("chat-box");
+
+    if (input.trim() === "") return;
+
+    chatBox.innerHTML += `<div class="chat user">${input}</div>`;
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: input})
+    })
+    .then(res => res.json())
+    .then(data => {
+        chatBox.innerHTML += `<div class="chat bot">${data.reply}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    document.getElementById("userInput").value = "";
+}
+
+// ⬇️ TAMBAHKAN DI SINI
+function handleKey(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+}
+
+function openChat() {
+    document.getElementById("chat-container").style.display = "block";
+    document.getElementById("chat-icon").style.display = "none";
+    document.getElementById("chat-tooltip").style.display = "none";
+}
+
+function closeChat() {
+    document.getElementById("chat-container").style.display = "none";
+    document.getElementById("chat-icon").style.display = "flex";
+}
+
+function showTooltipLoop() {
+    let tooltip = document.getElementById("chat-tooltip");
+
+    // tampilkan tooltip
+    tooltip.style.display = "block";
+    tooltip.style.opacity = "0";
+    tooltip.style.animation = "fadeSlideIn 0.5s ease forwards";
+
+    // setelah 8 detik → hilang
+    setTimeout(() => {
+        tooltip.style.animation = "fadeSlideOut 0.5s ease forwards";
+    }, 8000);
+
+    // setelah hilang → ulang lagi setelah 5 detik
+    setTimeout(() => {
+        tooltip.style.display = "none";
+        showTooltipLoop(); // 🔁 LOOP
+    }, 13000); // 8 detik tampil + 5 detik jeda
+}
+
+// mulai pertama kali setelah 5 detik
+setTimeout(showTooltipLoop, 5000);
+
+</script>
+
+</body>
+</html>
